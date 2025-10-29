@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hotel Guest List Najaf 1447 H</title>
+<style>
+:root{--p:#2a5d84;--a:#1e8d4d;--bg:#f5f7fa;}
+body{font-family:"Segoe UI",sans-serif;margin:0;background:var(--bg);}
+header{background:var(--p);color:#fff;text-align:center;padding:1em;}
+.container{max-width:1100px;margin:2em auto;padding:1em;background:#fff;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.1);}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin-bottom:1em;}
+input,select,button{padding:.5em;border:1px solid #ccc;border-radius:5px;font-size:1em;}
+button{background:var(--a);color:white;border:none;cursor:pointer;}
+button:hover{background:#17783f;}
+th,td{padding:.6em;border-bottom:1px solid #ddd;text-align:left;}
+th{background:var(--p);color:white;}
+tr:hover{background:#f2f4f8;}
+table{width:100%;border-collapse:collapse;}
+@media(max-width:600px){
+ table,thead,tbody,th,td,tr{display:block;}
+ th{display:none;}
+ td{display:flex;justify-content:space-between;}
+ td::before{content:attr(data-label);font-weight:bold;color:var(--p);}
+}
+</style>
+<script src="https://puc.poecdn.net/authenticated_preview_page/syncedState.3f7572448765332f3047.js"></script></head>
+<body>
+<header><h1>Hotel Guest List Najaf 1447 H</h1></header>
+
+<div class="container">
+ <div class="controls">
+   <input id="searchBox" placeholder="Search by ITS ID or Name…" oninput="renderTable()">
+   <select id="filterHotel" onchange="renderTable()"><option value="">All Hotels</option></select>
+   <select id="sortSel" onchange="renderTable()">
+     <option value="">Sort By</option>
+     <option value="hotel">Hotel Name</option>
+     <option value="room">Room Number</option>
+   </select>
+   <button onclick="exportPDF()">📄 Export Filtered</button>
+   <input type="file" id="fileInput" accept=".csv" onchange="loadCSV(this.files[0])">
+ </div>
+
+ <table id="guestTable">
+   <thead><tr><th>ITS ID</th><th>Full Name</th><th>Hotel Name</th><th>Room No.</th><th>Age</th><th>Gender</th></tr></thead>
+   <tbody></tbody>
+ </table>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+let guests=[];
+
+function loadCSV(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    parseCSV(e.target.result);
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,'').replace(/\r/g,'');
+  const lines=text.split(/\n/).filter(l=>l.trim());
+  if(lines.length<2)return alert("CSV empty or invalid.");
+  const headers=lines.shift().split(',').map(h=>h.trim().toLowerCase());
+  guests=lines.map(l=>{
+    const c=l.split(',');
+    return{
+      id:c[0]||"",name:c[1]||"",hotel:c[2]||"",
+      room:c[3]||"",age:c[4]||"",gender:c[5]||""
+    };
+  });
+  // populate hotel list
+  const hotels=[...new Set(guests.map(g=>g.hotel).filter(Boolean))];
+  const sel=document.getElementById('filterHotel');
+  sel.innerHTML='<option value="">All Hotels</option>';
+  hotels.forEach(h=>{
+    const o=document.createElement('option');o.textContent=h;o.value=h;sel.appendChild(o);
+  });
+  renderTable();
+}
+
+function renderTable(){
+  const s=document.getElementById('searchBox').value.toLowerCase();
+  const f=document.getElementById('filterHotel').value;
+  const sort=document.getElementById('sortSel').value;
+  let rows=guests.filter(g=>
+    g.id.toLowerCase().includes(s)||g.name.toLowerCase().includes(s));
+  if(f)rows=rows.filter(g=>g.hotel===f);
+  if(sort==='hotel')rows.sort((a,b)=>a.hotel.localeCompare(b.hotel));
+  if(sort==='room')rows.sort((a,b)=>a.room.localeCompare(b.room,undefined,{numeric:true}));
+  const tb=document.querySelector('#guestTable tbody');
+  tb.innerHTML='';
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td data-label="ITS ID">${r.id}</td>
+                  <td data-label="Full Name">${r.name}</td>
+                  <td data-label="Hotel">${r.hotel}</td>
+                  <td data-label="Room">${r.room}</td>
+                  <td data-label="Age">${r.age}</td>
+                  <td data-label="Gender">${r.gender}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function exportPDF(){
+  if(!guests.length)return alert("Load a CSV first!");
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF();
+  doc.setFontSize(14);
+  doc.text("Hotel Guest List Najaf 1447 H",14,15);
+  const f=document.getElementById('filterHotel').value||'All Hotels';
+  doc.text('Hotel: '+f,14,25);
+  doc.setFontSize(9);
+  const rows=[...document.querySelectorAll('#guestTable tbody tr')];
+  let y=35;
+  rows.forEach((r,i)=>{
+    const t=[...r.querySelectorAll('td')].map(td=>td.innerText).join(' | ');
+    doc.text(t,10,y+i*5);
+    if(y+i*5>280){doc.addPage();y=15;}
+  });
+  doc.save('Hotel_List_Najaf.pdf');
+}
+</script>
+
+
+</body></html>
